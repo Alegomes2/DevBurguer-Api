@@ -140,6 +140,17 @@ describe("POST /products", () => {
 });
 
 describe("POST /categories", () => {
+  it("exige imagem quando o payload é válido (400)", async () => {
+    const res = await request(app)
+      .post("/categories")
+      .set("Authorization", `Bearer ${token(true)}`)
+      .send({ name: "Lanches" });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Image file is required" });
+    expect(Category.create).not.toHaveBeenCalled();
+  });
+
   it("rejeita categoria duplicada (400)", async () => {
     Category.findOne.mockResolvedValue({ id: 1, name: "Lanches" });
 
@@ -170,6 +181,35 @@ describe("POST /categories", () => {
     expect(Category.create).toHaveBeenCalledWith(
       expect.objectContaining({ name: "Lanches" })
     );
+  });
+});
+
+describe("PUT /categories/:id", () => {
+  it("atualiza a categoria sem imagem (201) — imagem é opcional no update", async () => {
+    Category.findOne.mockResolvedValue(null);
+    Category.update.mockResolvedValue([1]);
+
+    const res = await request(app)
+      .put("/categories/1")
+      .set("Authorization", `Bearer ${token(true)}`)
+      .field("name", "Lanches");
+
+    expect(res.status).toBe(201);
+    expect(Category.update).toHaveBeenCalled();
+  });
+
+  it("atualiza a categoria com imagem (201)", async () => {
+    Category.findOne.mockResolvedValue(null);
+    Category.update.mockResolvedValue([1]);
+
+    const res = await request(app)
+      .put("/categories/1")
+      .set("Authorization", `Bearer ${token(true)}`)
+      .field("name", "Lanches")
+      .attach("file", Buffer.from("imagem-falsa"), "lanches.jpg");
+
+    expect(res.status).toBe(201);
+    expect(Category.update).toHaveBeenCalled();
   });
 });
 
