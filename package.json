@@ -4,7 +4,8 @@
   "main": "node src/server.js",
   "scripts": {
     "dev": "node --watch src/server.js",
-     "start": "node src/server.js"
+    "start": "node src/server.js",
+    "test": "vitest run"
   },
   "type": "module",
   "keywords": [],
@@ -26,6 +27,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.11",
-    "sequelize-cli": "^6.6.5"
+    "sequelize-cli": "^6.6.5",
+    "supertest": "^7.1.0",
+    "vitest": "^3.2.4"
   }
 }
