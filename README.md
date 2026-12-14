@@ -145,6 +145,27 @@ pnpm dev
 
 > Os comandos e as variáveis de ambiente devem ser conferidos no `package.json` e na configuração atual do projeto.
 
+## 🧪 Testes
+
+Testes automatizados com [Vitest](https://vitest.dev/) + [Supertest](https://github.com/ladjs/supertest), sem precisar do PostgreSQL real: os models do Sequelize são mockados, o módulo de conexão com o banco é mockado e o upload de imagens usa armazenamento em memória (nenhum arquivo é gravado em `uploads/`).
+
+```bash
+# Instalar dependências (inclui as de teste)
+npm install
+
+# Rodar os testes
+npm test
+```
+
+O que é coberto:
+
+* `middlewares/auth.js` e `middlewares/admin.js` — token ausente, token inválido, token de outro segredo, token válido e bloqueio de não-admin.
+* `POST /users` e `POST /session` — validação do cadastro, e-mail duplicado, senha salva com hash (bcrypt) e login com token JWT válido.
+* `GET /products`, `POST /products`, `POST /categories` e `GET /categories` — proteção das rotas, validação do payload, imagem obrigatória, categoria duplicada e criação com upload.
+* `POST /orders`, `PUT /orders/:id` e `GET /orders` — criação do pedido com status `Pedido Realizado`, atualização de status só para admin e listagem.
+
+> ⚠️ Os testes não cobrem persistência real no PostgreSQL nem a conexão (`src/database/index.js`): para isso seria preciso um banco de testes. Requer Node.js 18 ou superior (Vitest 3).
+
 ## 🔐 Segurança e configuração
 
 A aplicação utiliza:
