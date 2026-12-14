@@ -13,6 +13,10 @@ class CategoryController {
       return response.status(400).json({ errors: err.errors })
     }
 
+    if (!request.file) {
+      return response.status(400).json({ error: 'Image file is required' })
+    }
+
     const { name } = request.body
     const { filename } = request.file
 
@@ -53,7 +57,6 @@ class CategoryController {
       const { filename } = request.file
       path = filename
     }
-    const { filename } = request.file
 
     const existingCategory = await Category.findOne({
       where: {
